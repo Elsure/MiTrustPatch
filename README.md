@@ -15,6 +15,7 @@
 2. 当硬件状态不一致（例如 `unlock_l1="locked"` 与 `unlock_l2="unlocked"`）或检测到 `unlocked + root + Permissive` 时，风险评估方法会返回风险码 `1`，触发“系统被篡改”弹窗并阻断互联/跨端解锁。
 3. 本模块注入 `com.xiaomi.trustservice` 后：
    - 动态定位方法签名 `(*, String, boolean) -> int` 且引用 `"unlock_l1"` 与 `"unlock_l2"` 的风险评估方法，将非 `4` 的返回值统一覆写为 `4`（`SECURITY_LEVEL_GREEN`）；
+   - 拦截对端发来的 `GET_REMOTE_STATUS`（`event_name == 16`）状态查询请求，避免向未打 Patch 的正常对端回传原始异常证明（对端 5 秒超时后按 `4` 绿灯放行，兼顾单端与双端场景）；
    - 兜底拦截 `com.xiaomi.trustservice` 发起的悬浮警告 `AlertDialog`。
 
 ## 使用方法
@@ -25,7 +26,7 @@
 4. 确保 `com.xiaomi.trustservice` **未被** Root 隐藏工具（如 Magisk 排除列表 / DenyList、Shamiko、KernelSU/APatch 默认卸载策略）跳过注入。
 5. **重启设备**。
 
-> **双端说明**：由于硬件证明在 TEE 内使用小米私有证书链签名，单端模块无法向未打 Patch 的对端伪造可过验签的硬件证明。如果互联的两台设备均存在相关校验触发，建议**双端同时启用**本模块（或在对端无 Root 环境下通过 ADB 停用 `com.xiaomi.trustservice` 走妙享降级模式）。
+> **单端/双端说明**：v2.1 已拦截对端 `GET_REMOTE_STATUS`（`event_name == 16`）查询，即使只有手机 Root、对端平板为正常未 Root 环境，也可单端生效；若双端均已 Root，建议双端同时启用以获得零等待的即时绿灯体验。
 
 ## 日志验证
 
