@@ -1,0 +1,18 @@
+# Build outputs & intermediates
+build/
+classes/
+dex/
+*.apk
+*.idsig
+compiled_res.zip
+
+# Keystores & secrets
+*.keystore
+*.jks
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
